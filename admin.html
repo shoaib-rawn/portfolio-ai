@@ -22,7 +22,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:14px}
 .check input{width:auto}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer;margin:0}
 .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn-primary:hover{background:var(--blue-2)}
 .btn-sm{padding:6px 11px;font-size:13px}
@@ -74,6 +74,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
       <button class="tab-btn active" data-tab="certs" type="button">Certificates</button>
       <button class="tab-btn" data-tab="projects" type="button">Projects</button>
       <button class="tab-btn" data-tab="skills" type="button">Skills</button>
+      <button class="tab-btn" data-tab="pictures" type="button">Pictures</button>
     </div>
 
     <!-- CERTIFICATES -->
@@ -98,7 +99,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
         <div class="buttons"><button class="btn btn-primary save" type="submit">Save</button><button class="btn cancel hidden" type="button">Cancel edit</button></div>
         <p class="msg"></p>
       </form>
-      <div class="box"><h3>Certificates added here</h3><p class="sub">The 4 certificates in data.js stay as they are.</p><div class="list"></div></div>
+      <div class="box"><h3>Certificates added here</h3><p class="sub">The 4 certificates in data.js stay as they are. Change their pictures in the Pictures tab.</p><div class="list"></div></div>
     </section>
 
     <!-- PROJECTS -->
@@ -128,7 +129,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
         <div class="buttons"><button class="btn btn-primary save" type="submit">Save</button><button class="btn cancel hidden" type="button">Cancel edit</button></div>
         <p class="msg"></p>
       </form>
-      <div class="box"><h3>Projects added here</h3><p class="sub">The projects in data.js stay as they are. New ones appear first in the stack.</p><div class="list"></div></div>
+      <div class="box"><h3>Projects added here</h3><p class="sub">The projects in data.js stay as they are. Change their pictures in the Pictures tab.</p><div class="list"></div></div>
     </section>
 
     <!-- SKILLS -->
@@ -146,6 +147,16 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
       </form>
       <div class="box"><h3>Skills added here</h3><p class="sub">The skills in data.js stay as they are.</p><div class="list"></div></div>
     </section>
+
+    <!-- PICTURES -->
+    <section class="tab-panel hidden" data-panel="pictures">
+      <div class="box">
+        <h3>Pictures for existing items</h3>
+        <p class="sub">Upload to replace the picture from the images folder. "Remove" goes back to the original.</p>
+        <p id="pic-msg" class="msg"></p>
+        <div id="pic-list" class="list"></div>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -153,9 +164,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const ENDPOINT = { certs: "/api/certs", projects: "/api/projects", skills: "/api/skills" };
+const ENDPOINT = { certs: "/api/certs", projects: "/api/projects", skills: "/api/skills", pictures: "/api/pictures" };
 const NAMES = { certs: "certificate", projects: "project", skills: "skill" };
-const state = { certs: [], projects: [], skills: [] };
+const state = { certs: [], projects: [], skills: [], pictures: {} };
 let password = sessionStorage.getItem("adminPw") || "";
 
 async function api(type, method, body) {
@@ -169,6 +180,7 @@ async function api(type, method, body) {
   return data;
 }
 
+// ===== certificates, projects, skills =====
 // how each item looks in its list
 const SHOW = {
   certs: c => ({ img: c.img, title: c.title, sub: `${c.org} · ${c.date} · ${c.type}` }),
@@ -217,7 +229,40 @@ async function load(type) {
   if (type === "skills") fillGroups();
 }
 
-// ----- login -----
+// ===== pictures for the items in data.js =====
+function picItems() {
+  if (typeof DATA === "undefined") return [];
+  return [
+    { key: "profile", title: "Your photo", sub: "hero section", fallback: "images/profile.jpg" },
+    ...DATA.projects.map(p => ({ key: `project:${p.slug}`, title: p.title, sub: "project", fallback: p.img })),
+    ...DATA.education.map(c => ({ key: `cert:${c.mark.replace("~/", "")}`, title: c.title, sub: "certificate", fallback: c.img })),
+    ...DATA.experience.map(x => ({ key: `logo:${x.initials}`, title: x.company, sub: "company logo", fallback: x.logo })),
+  ];
+}
+function renderPictures() {
+  $("#pic-list").innerHTML = picItems().map(it => {
+    const custom = state.pictures[it.key];
+    return `
+    <div class="item">
+      <img class="thumb" src="${esc(custom || it.fallback)}" alt="" onerror="this.style.visibility='hidden'">
+      <div>
+        <h3>${esc(it.title)}</h3>
+        <p>${esc(it.sub)}</p>
+        <span class="pill ${custom ? "on" : "off"}">${custom ? "uploaded here" : "from images folder"}</span>
+      </div>
+      <div class="actions">
+        <label class="btn btn-sm">Upload<input type="file" accept="image/jpeg,image/png,image/webp" data-key="${esc(it.key)}" hidden></label>
+        ${custom ? `<button class="btn btn-sm btn-danger" type="button" data-unpic="${esc(it.key)}">Remove</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+async function loadPictures() {
+  state.pictures = await api("pictures", "GET");
+  renderPictures();
+}
+
+// ===== login =====
 async function unlock() {
   try {
     state.certs = await api("certs", "GET");
@@ -230,19 +275,19 @@ async function unlock() {
   $("#login").classList.add("hidden");
   $("#panel").classList.remove("hidden");
   render("certs");
-  Promise.all([load("projects"), load("skills")]).catch(e => alert(e.message));
+  Promise.all([load("projects"), load("skills"), loadPictures()]).catch(e => alert(e.message));
 }
 $("#login-form").addEventListener("submit", e => { e.preventDefault(); password = $("#pw").value; unlock(); });
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("adminPw"); location.reload(); });
 if (password) unlock();
 
-// ----- tabs -----
+// ===== tabs =====
 document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll(".tab-btn").forEach(x => x.classList.toggle("active", x === b));
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
 }));
 
-// ----- shrink big phone photos before upload (max 1600 px, JPEG) -----
+// ===== shrink big photos before upload (max 1600 px, JPEG) =====
 function compress(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -263,7 +308,7 @@ function compress(file) {
   });
 }
 
-// ----- forms: add or update -----
+// ===== forms: add or update =====
 function resetForm(form) {
   form.reset();
   delete form.dataset.editId;
@@ -329,7 +374,7 @@ document.querySelectorAll("form[data-type]").forEach(form => {
   });
 });
 
-// ----- list buttons: edit, hide/show, delete -----
+// ===== list buttons: edit, hide/show, delete =====
 document.querySelectorAll(".tab-panel").forEach(panel => panel.addEventListener("click", async e => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;
@@ -340,6 +385,28 @@ document.querySelectorAll(".tab-panel").forEach(panel => panel.addEventListener(
   try { await api(type, "POST", { action: b.dataset.act, id }); await load(type); }
   catch (err) { alert(err.message); b.disabled = false; }
 }));
+
+// ===== pictures: upload and remove =====
+$("#pic-list").addEventListener("change", async e => {
+  const input = e.target.closest("input[type=file][data-key]");
+  if (!input || !input.files[0]) return;
+  const msg = $("#pic-msg");
+  msg.className = "msg"; msg.textContent = "Uploading…";
+  try {
+    await api("pictures", "POST", { action: "set", key: input.dataset.key, image: await compress(input.files[0]) });
+    msg.className = "msg ok"; msg.textContent = "Saved. Refresh the portfolio to see it.";
+    await loadPictures();
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = err.message;
+  }
+});
+$("#pic-list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-unpic]");
+  if (!b || !confirm("Remove this picture and go back to the original?")) return;
+  b.disabled = true;
+  try { await api("pictures", "POST", { action: "remove", key: b.dataset.unpic }); await loadPictures(); }
+  catch (err) { alert(err.message); b.disabled = false; }
+});
 </script>
 </body>
 </html>
