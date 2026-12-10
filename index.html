@@ -389,6 +389,9 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
   .pcard .chips .chip:nth-child(n+5){display:none}
 }
   @media (max-width:480px){ .code-line{font-size:12px} .code-line .ln{display:none} }
+  /* "What I build": 4 cards (1 row on desktop, 2 x 2 on tablets; phones keep the swipe row) */
+@media (min-width:961px){ .pillars{grid-template-columns:repeat(4,1fr)} .pillar{padding:24px} }
+@media (min-width:721px) and (max-width:960px){ .pillars{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
 <body>
@@ -452,10 +455,11 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
   <section id="about">
     <div class="container">
       <div class="s-head reveal"><span class="s-num">[01] what_i_build</span><h2 class="s-title">From database to dashboard to AI</h2></div>
-      <div class="pillars rail">
+           <div class="pillars rail">
         <div class="card pillar reveal"><span class="path">/api</span><h3>Full-stack apps</h3><p>Responsive React and Next.js frontends, Node.js and FastAPI REST APIs, and PostgreSQL data models with role-based access.</p><div class="chips"><span class="chip">Next.js</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span></div></div>
         <div class="card pillar reveal"><span class="path">/dashboards</span><h3>Dashboards &amp; reporting</h3><p>KPI dashboards with filters, drill-downs and downloadable reports, built on data that is checked against its source.</p><div class="chips"><span class="chip">KPIs</span><span class="chip">Charts</span><span class="chip">PDF reports</span></div></div>
-        <div class="card pillar reveal"><span class="path">/ai</span><h3>Applied AI</h3><p>RAG and semantic search, tool-using agents (CrewAI, LangGraph) and code guardrails that keep every number exact.</p><div class="chips"><span class="chip">RAG</span><span class="chip">Agents</span><span class="chip">Guardrails</span></div></div>
+        <div class="card pillar reveal"><span class="path">/ai</span><h3>Applied AI (LLMs)</h3><p>RAG and semantic search, tool-using LLM agents (CrewAI, LangGraph) and code guardrails that keep every number exact.</p><div class="chips"><span class="chip">RAG</span><span class="chip">Agents</span><span class="chip">Guardrails</span></div></div>
+        <div class="card pillar reveal"><span class="path">/ml</span><h3>Machine learning</h3><p>scikit-learn models that predict cost and risk, tested against baselines with no data leakage, served in a live demo.</p><div class="chips"><span class="chip">scikit-learn</span><span class="chip">Regression</span><span class="chip">Classification</span></div></div>
       </div>
       <p class="rail-hint">swipe →</p>
     </div>
