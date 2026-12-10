@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Certificates</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#061633;--panel:#0a2552;--panel-2:#0d2f66;--deep:#04112a;--line:#1a3d74;--line-2:#2a5394;--text:#eef3fb;--muted:#a6b6d3;--dim:#7086ab;--blue:#3b82f6;--blue-2:#2563eb;--green:#22c55e;--red:#ef4444;--amber:#f5a524;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:32px 16px}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:26px;margin-bottom:4px}
+.sub{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--deep);color:var(--text);font:inherit;font-size:15px}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:14px}
+.check input{width:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-2)}
+.btn-sm{padding:6px 11px;font-size:13px}
+.btn-danger{border-color:var(--red);color:#fecaca}
+.btn:disabled{opacity:.5;cursor:default}
+.preview{margin-top:12px;max-height:180px;border-radius:10px;border:1px solid var(--line);display:none}
+.msg{margin-top:14px;font-family:var(--mono);font-size:13px}
+.msg.err{color:#fca5a5}.msg.ok{color:#86efac}
+.list{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.thumb{width:90px;height:64px;border-radius:8px;background:var(--panel-2);object-fit:cover;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.item h3{font-size:15px}
+.item p{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;margin-top:4px;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:6px}
+.pill.on{background:rgba(34,197,94,.15);color:#86efac}.pill.off{background:rgba(245,165,36,.15);color:var(--amber)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hidden{display:none}
+@media (max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:70px 1fr}.actions{grid-column:1/-1;justify-content:flex-start}.thumb{width:70px;height:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="login" class="box">
+    <h1>Admin</h1>
+    <p class="sub">~/certificates · password required</p>
+    <form id="login-form">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div style="margin-top:16px"><button class="btn btn-primary" type="submit">Unlock</button></div>
+      <p id="login-msg" class="msg err"></p>
+    </form>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" class="hidden">
+    <div class="top">
+      <div><h1>Certificates</h1><p class="sub">~/admin · only you can see this page</p></div>
+      <button id="logout" class="btn btn-sm" type="button">Lock</button>
+    </div>
+
+    <form id="add-form" class="box">
+      <h3>Add a certificate</h3>
+      <div class="row">
+        <div><label for="type">Type</label>
+          <select id="type">
+            <option>certification</option><option>online course</option><option>degree</option>
+            <option>bootcamp + internship</option><option>award</option><option>other</option>
+          </select></div>
+        <div><label for="date">Date (e.g. Dec 2026)</label><input id="date" required maxlength="40"></div>
+      </div>
+      <label for="title">Title</label><input id="title" required maxlength="120" placeholder="e.g. Docker Fundamentals">
+      <label for="org">Organisation</label><input id="org" required maxlength="120" placeholder="e.g. Coursera">
+      <label for="verify">Verify link (optional)</label><input id="verify" type="url" maxlength="300" placeholder="https://...">
+      <label for="file">Picture (JPG or PNG)</label><input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+      <img id="preview" class="preview" alt="Preview">
+      <label class="check"><input id="visible" type="checkbox" checked> Show on portfolio</label>
+      <div style="margin-top:16px"><button id="save" class="btn btn-primary" type="submit">Save certificate</button></div>
+      <p id="add-msg" class="msg"></p>
+    </form>
+
+    <div class="box">
+      <h3 style="margin-bottom:14px">All certificates</h3>
+      <div id="list" class="list"><p class="sub">Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let password = sessionStorage.getItem("adminPw") || "";
+
+async function api(method, body) {
+  const r = await fetch("/api/certs", {
+    method,
+    headers: { "Content-Type": "application/json", "x-admin-password": password },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Request failed.");
+  return data;
+}
+
+// ----- login -----
+async function unlock() {
+  try {
+    const list = await api("GET");
+    sessionStorage.setItem("adminPw", password);
+    $("#login").classList.add("hidden");
+    $("#panel").classList.remove("hidden");
+    render(list);
+  } catch (e) {
+    sessionStorage.removeItem("adminPw");
+    $("#login-msg").textContent = e.message;
+  }
+}
+$("#login-form").addEventListener("submit", e => { e.preventDefault(); password = $("#pw").value; unlock(); });
+$("#logout").addEventListener("click", () => { sessionStorage.removeItem("adminPw"); location.reload(); });
+if (password) unlock();
+
+// ----- list -----
+function render(list) {
+  if (!list.length) { $("#list").innerHTML = '<p class="sub">No certificates yet.</p>'; return; }
+  $("#list").innerHTML = list.map(c => `
+    <div class="item">
+      ${c.img ? `<img class="thumb" src="${esc(c.img)}" alt="">` : `<div class="thumb">no picture</div>`}
+      <div>
+        <h3>${esc(c.title)}</h3>
+        <p>${esc(c.org)} · ${esc(c.date)} · ${esc(c.type)}</p>
+        <span class="pill ${c.visible ? "on" : "off"}">${c.visible ? "visible on portfolio" : "hidden"}</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-sm" data-act="toggle" data-id="${c.id}">${c.visible ? "Hide" : "Show"}</button>
+        <button class="btn btn-sm btn-danger" data-act="delete" data-id="${c.id}">Delete</button>
+      </div>
+    </div>`).join("");
+}
+async function reload() { render(await api("GET")); }
+
+$("#list").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  if (b.dataset.act === "delete" && !confirm("Delete this certificate for good?")) return;
+  b.disabled = true;
+  try { await api("POST", { action: b.dataset.act, id: b.dataset.id }); await reload(); }
+  catch (err) { alert(err.message); b.disabled = false; }
+});
+
+// ----- add -----
+// shrink big phone photos before upload (max 1600 px, JPEG)
+function compress(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => reject(new Error("Could not read the picture."));
+    img.src = URL.createObjectURL(file);
+  });
+}
+$("#file").addEventListener("change", () => {
+  const f = $("#file").files[0];
+  const p = $("#preview");
+  if (f) { p.src = URL.createObjectURL(f); p.style.display = "block"; } else { p.style.display = "none"; }
+});
+
+$("#add-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#add-msg"), save = $("#save");
+  msg.className = "msg"; msg.textContent = "Saving…"; save.disabled = true;
+  try {
+    const f = $("#file").files[0];
+    await api("POST", {
+      action: "add",
+      type: $("#type").value, title: $("#title").value, org: $("#org").value,
+      date: $("#date").value, verify: $("#verify").value,
+      visible: $("#visible").checked,
+      image: f ? await compress(f) : null,
+    });
+    msg.className = "msg ok"; msg.textContent = "Saved.";
+    $("#add-form").reset(); $("#preview").style.display = "none";
+    await reload();
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = err.message;
+  } finally {
+    save.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
