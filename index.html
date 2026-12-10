@@ -352,6 +352,42 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
   /* room at the end so the robot never covers the footer */
   footer{padding-bottom:84px}
 }
+  /* ===== demo receipt inside the terminal (paper slip with a zigzag edge) ===== */
+.rcpt{white-space:normal;width:min(300px,100%);margin:8px 0 12px;padding:14px 16px 20px;background:#f8fafc;color:#0b1220;
+  font-family:var(--mono);font-size:12.5px;line-height:1.55;border-radius:6px 6px 0 0;
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/12px 100%}
+.rc-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed #94a3b8}
+.rc-head b{font-size:13px}
+.rc-head span{font-size:11px;color:#64748b}
+.rc-row{display:flex;justify-content:space-between;gap:12px}
+.rc-row span:first-child{color:#475569}
+.rc-sep{border-top:1px dashed #94a3b8;margin:7px 0}
+.rc-total{font-weight:700;font-size:13.5px}
+.rc-total span{color:#15803d!important}
+.rc-foot{margin-top:10px;text-align:center;font-size:11px;color:#64748b}
+
+/* ===== phones: tighter, shorter page ===== */
+@media (max-width:720px){
+  section{padding:56px 0}
+  .s-head{margin-bottom:24px}
+  .s-title{font-size:26px}
+  .s-sub{font-size:15px}
+  /* hero numbers in one compact row */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:26px}
+  .stat{min-width:0;padding:10px}
+  .stat b{font-size:20px}
+  .stat span{display:block;font-size:11px;line-height:1.3}
+  /* terminal */
+  .t-body{font-size:11px;padding:14px;line-height:1.7;min-height:0}
+  .rcpt{font-size:11.5px}
+  /* swipe rows: show more of the next card */
+  .journey .step{flex-basis:64%}
+  .rail>*{flex-basis:78%}
+  /* project cards: shorter on phones */
+  .pcard li:nth-child(n+3){display:none}
+  .pcard .chips .chip:nth-child(n+5){display:none}
+}
 </style>
 </head>
 <body>
