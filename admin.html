@@ -22,7 +22,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:14px}
 .check input{width:auto}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer;margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--line-2);background:none;color:var(--text);font:inherit;font-weight:600;cursor:pointer;margin:0;text-decoration:none}
 .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn-primary:hover{background:var(--blue-2)}
 .btn-sm{padding:6px 11px;font-size:13px}
@@ -38,6 +38,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .tab-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .list{display:grid;gap:12px}
 .item{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
+.item.wide{grid-template-columns:1fr auto}
 .thumb{width:90px;height:64px;border-radius:8px;background:var(--panel-2);object-fit:cover;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--dim)}
 .item h3{font-size:15px}
 .item p{font-size:13px;color:var(--muted)}
@@ -45,8 +46,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .pill.on{background:rgba(34,197,94,.15);color:#86efac}.pill.off{background:rgba(245,165,36,.15);color:var(--amber)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.share{display:block;margin-top:6px;padding:10px 12px;border-radius:8px;background:var(--deep);border:1px solid var(--line);font-family:var(--mono);font-size:13px;color:var(--text);word-break:break-all}
 .hidden{display:none!important}
-@media (max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:70px 1fr}.actions{grid-column:1/-1;justify-content:flex-start}.thumb{width:70px;height:52px}}
+@media (max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:70px 1fr}.item.wide{grid-template-columns:1fr}.actions{grid-column:1/-1;justify-content:flex-start}.thumb{width:70px;height:52px}}
 </style>
 </head>
 <body>
@@ -75,6 +77,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
       <button class="tab-btn" data-tab="projects" type="button">Projects</button>
       <button class="tab-btn" data-tab="skills" type="button">Skills</button>
       <button class="tab-btn" data-tab="pictures" type="button">Pictures</button>
+      <button class="tab-btn" data-tab="cv" type="button">CV</button>
     </div>
 
     <!-- CERTIFICATES -->
@@ -157,6 +160,21 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
         <div id="pic-list" class="list"></div>
       </div>
     </section>
+
+    <!-- CV -->
+    <section class="tab-panel hidden" data-panel="cv">
+      <div class="box">
+        <h3>Résumé (CV)</h3>
+        <p class="sub">Upload a new PDF. Every "Resume" and "Download CV" button on the portfolio will give this one.</p>
+        <div id="cv-status" class="item wide"><p class="sub">Loading…</p></div>
+        <label for="cv-file">New CV (PDF, max 3 MB)</label>
+        <input id="cv-file" type="file" accept="application/pdf">
+        <div class="buttons"><button id="cv-upload" class="btn btn-primary" type="button">Upload CV</button></div>
+        <p id="cv-msg" class="msg"></p>
+        <label style="margin-top:22px">Share this link anywhere (LinkedIn, job forms). It always opens your newest CV:</label>
+        <span id="cv-link" class="share"></span>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -164,7 +182,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const ENDPOINT = { certs: "/api/certs", projects: "/api/projects", skills: "/api/skills", pictures: "/api/pictures" };
+const ENDPOINT = { certs: "/api/certs", projects: "/api/projects", skills: "/api/skills", pictures: "/api/pictures", cv: "/api/cv" };
 const NAMES = { certs: "certificate", projects: "project", skills: "skill" };
 const state = { certs: [], projects: [], skills: [], pictures: {} };
 let password = sessionStorage.getItem("adminPw") || "";
@@ -262,6 +280,31 @@ async function loadPictures() {
   renderPictures();
 }
 
+// ===== CV =====
+async function loadCv() {
+  const r = await fetch("/api/cv?info=1", { cache: "no-store" });
+  const cv = r.ok ? await r.json() : { url: null, updated: null };
+  const when = cv.updated ? new Date(cv.updated).toLocaleString() : "";
+  $("#cv-status").innerHTML = `
+    <div>
+      <h3>${cv.url ? "Uploaded CV" : "Original CV (from the repo)"}</h3>
+      <p>${when ? "Last updated " + esc(when) : "Nothing uploaded yet"}</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-sm" href="${esc(cv.url || "/Shoaib_Hassan_CV.pdf")}" target="_blank" rel="noopener">View</a>
+      ${cv.url ? '<button id="cv-remove" class="btn btn-sm btn-danger" type="button">Remove</button>' : ""}
+    </div>`;
+  $("#cv-link").textContent = location.origin + "/api/cv";
+}
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error("Could not read the file."));
+    fr.readAsDataURL(file);
+  });
+}
+
 // ===== login =====
 async function unlock() {
   try {
@@ -275,7 +318,7 @@ async function unlock() {
   $("#login").classList.add("hidden");
   $("#panel").classList.remove("hidden");
   render("certs");
-  Promise.all([load("projects"), load("skills"), loadPictures()]).catch(e => alert(e.message));
+  Promise.all([load("projects"), load("skills"), loadPictures(), loadCv()]).catch(e => alert(e.message));
 }
 $("#login-form").addEventListener("submit", e => { e.preventDefault(); password = $("#pw").value; unlock(); });
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("adminPw"); location.reload(); });
@@ -406,6 +449,30 @@ $("#pic-list").addEventListener("click", async e => {
   b.disabled = true;
   try { await api("pictures", "POST", { action: "remove", key: b.dataset.unpic }); await loadPictures(); }
   catch (err) { alert(err.message); b.disabled = false; }
+});
+
+// ===== CV: upload and remove =====
+$("#cv-upload").addEventListener("click", async () => {
+  const f = $("#cv-file").files[0], msg = $("#cv-msg"), btn = $("#cv-upload");
+  if (!f) { msg.className = "msg err"; msg.textContent = "Choose a PDF first."; return; }
+  if (f.size > 3 * 1024 * 1024) { msg.className = "msg err"; msg.textContent = "The PDF is too large (max 3 MB)."; return; }
+  msg.className = "msg"; msg.textContent = "Uploading…"; btn.disabled = true;
+  try {
+    await api("cv", "POST", { action: "set", file: await readAsDataURL(f) });
+    msg.className = "msg ok"; msg.textContent = "Saved. Visitors now get this CV.";
+    $("#cv-file").value = "";
+    await loadCv();
+  } catch (err) {
+    msg.className = "msg err"; msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+$("#cv-status").addEventListener("click", async e => {
+  if (!e.target.closest("#cv-remove")) return;
+  if (!confirm("Remove the uploaded CV and go back to the original file?")) return;
+  try { await api("cv", "POST", { action: "remove" }); await loadCv(); }
+  catch (err) { alert(err.message); }
 });
 </script>
 </body>
