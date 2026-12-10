@@ -23,8 +23,7 @@ const DATA = {
     github: "https://github.com/shoaib-rawn",
   },
 
-  roles: ["Full-Stack Developer", "Applied AI Engineer", "AI Agent Builder", "Backend Developer"],
-
+    roles: ["Full-Stack AI Developer", "Full-Stack Developer", "Applied AI Engineer", "Backend Developer"],
      terminal: [
     '<span class="c-dim"># NFOS Smart Shop Assistant · CrewAI</span>',
     '<span class="c-cmd">$</span> ask "I want 2 litre coconut oil, receipt please"',
