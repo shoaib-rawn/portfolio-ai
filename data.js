@@ -131,7 +131,7 @@ const DATA = {
     { role: "Node.js Backend Developer", company: "Logic Powered Solutions", date: "Jan 2026 – Present",
       logo: "images/logos/lp.jpg", initials: "LP",
       text: "REST APIs, PostgreSQL data models and authorization middleware; SQL for data retrieval, aggregation and validation." },
-    { role: "Junior Full-Stack Developer", company: "Coblack Solutions", date: "Sep 2025 – Jan 2026",
+       { role: "Junior Full-Stack Developer", company: "Coblack Solutions", date: "Sep 2025 – Jan 2026 · Remote, USA",
       logo: "images/logos/cb.png", initials: "CB",
       text: "Responsive job-search and application workflows with Next.js and PostgreSQL; JWT middleware and Knex.js migrations." },
     { role: "Node.js Intern", company: "PSEB Bootcamp & Internship, hosted by Ahamson", date: "Feb 2025 – Jul 2025",
