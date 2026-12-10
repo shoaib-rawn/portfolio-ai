@@ -4,19 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin · Certificates</title>
+<title>Admin · Portfolio</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#061633;--panel:#0a2552;--panel-2:#0d2f66;--deep:#04112a;--line:#1a3d74;--line-2:#2a5394;--text:#eef3fb;--muted:#a6b6d3;--dim:#7086ab;--blue:#3b82f6;--blue-2:#2563eb;--green:#22c55e;--red:#ef4444;--amber:#f5a524;--mono:"JetBrains Mono",monospace}
+:root{--bg:#061633;--panel:#0a2552;--panel-2:#0d2f66;--deep:#04112a;--line:#1a3d74;--line-2:#2a5394;--text:#eef3fb;--muted:#a6b6d3;--dim:#7086ab;--blue:#3b82f6;--blue-2:#2563eb;--red:#ef4444;--amber:#f5a524;--mono:"JetBrains Mono",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;padding:32px 16px}
-.wrap{max-width:860px;margin:0 auto}
+.wrap{max-width:880px;margin:0 auto}
 h1{font-size:26px;margin-bottom:4px}
-.sub{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:24px}
+h3{font-size:16px}
+.sub{color:var(--dim);font-family:var(--mono);font-size:13px;margin:4px 0 16px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
 label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
-input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--deep);color:var(--text);font:inherit;font-size:15px}
-input:focus,select:focus{outline:none;border-color:var(--blue)}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--deep);color:var(--text);font:inherit;font-size:15px}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--muted);font-size:14px}
 .check input{width:auto}
@@ -26,9 +28,14 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .btn-sm{padding:6px 11px;font-size:13px}
 .btn-danger{border-color:var(--red);color:#fecaca}
 .btn:disabled{opacity:.5;cursor:default}
+.buttons{display:flex;gap:10px;margin-top:18px}
+.keep{color:var(--dim);font-size:12px}
 .preview{margin-top:12px;max-height:180px;border-radius:10px;border:1px solid var(--line);display:none}
 .msg{margin-top:14px;font-family:var(--mono);font-size:13px}
 .msg.err{color:#fca5a5}.msg.ok{color:#86efac}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab-btn{font-family:var(--mono);font-size:14px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.tab-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
 .list{display:grid;gap:12px}
 .item{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
 .thumb{width:90px;height:64px;border-radius:8px;background:var(--panel-2);object-fit:cover;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--dim)}
@@ -38,7 +45,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .pill.on{background:rgba(34,197,94,.15);color:#86efac}.pill.off{background:rgba(245,165,36,.15);color:var(--amber)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.hidden{display:none}
+.hidden{display:none!important}
 @media (max-width:600px){.row{grid-template-columns:1fr}.item{grid-template-columns:70px 1fr}.actions{grid-column:1/-1;justify-content:flex-start}.thumb{width:70px;height:52px}}
 </style>
 </head>
@@ -48,11 +55,11 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
   <!-- LOGIN -->
   <div id="login" class="box">
     <h1>Admin</h1>
-    <p class="sub">~/certificates · password required</p>
+    <p class="sub">~/portfolio · password required</p>
     <form id="login-form">
       <label for="pw">Password</label>
       <input id="pw" type="password" autocomplete="current-password" required>
-      <div style="margin-top:16px"><button class="btn btn-primary" type="submit">Unlock</button></div>
+      <div class="buttons"><button class="btn btn-primary" type="submit">Unlock</button></div>
       <p id="login-msg" class="msg err"></p>
     </form>
   </div>
@@ -60,44 +67,99 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
   <!-- PANEL -->
   <div id="panel" class="hidden">
     <div class="top">
-      <div><h1>Certificates</h1><p class="sub">~/admin · only you can see this page</p></div>
+      <div><h1>Portfolio admin</h1><p class="sub">~/admin · only you can see this page</p></div>
       <button id="logout" class="btn btn-sm" type="button">Lock</button>
     </div>
-
-    <form id="add-form" class="box">
-      <h3>Add a certificate</h3>
-      <div class="row">
-        <div><label for="type">Type</label>
-          <select id="type">
-            <option>certification</option><option>online course</option><option>degree</option>
-            <option>bootcamp + internship</option><option>award</option><option>other</option>
-          </select></div>
-        <div><label for="date">Date (e.g. Dec 2026)</label><input id="date" required maxlength="40"></div>
-      </div>
-      <label for="title">Title</label><input id="title" required maxlength="120" placeholder="e.g. Docker Fundamentals">
-      <label for="org">Organisation</label><input id="org" required maxlength="120" placeholder="e.g. Coursera">
-      <label for="verify">Verify link (optional)</label><input id="verify" type="url" maxlength="300" placeholder="https://...">
-      <label for="file">Picture (JPG or PNG)</label><input id="file" type="file" accept="image/jpeg,image/png,image/webp">
-      <img id="preview" class="preview" alt="Preview">
-      <label class="check"><input id="visible" type="checkbox" checked> Show on portfolio</label>
-      <div style="margin-top:16px"><button id="save" class="btn btn-primary" type="submit">Save certificate</button></div>
-      <p id="add-msg" class="msg"></p>
-    </form>
-
-    <div class="box">
-      <h3 style="margin-bottom:14px">All certificates</h3>
-      <div id="list" class="list"><p class="sub">Loading…</p></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="certs" type="button">Certificates</button>
+      <button class="tab-btn" data-tab="projects" type="button">Projects</button>
+      <button class="tab-btn" data-tab="skills" type="button">Skills</button>
     </div>
+
+    <!-- CERTIFICATES -->
+    <section class="tab-panel" data-panel="certs">
+      <form class="box" data-type="certs">
+        <h3 class="form-title">Add a certificate</h3>
+        <div class="row">
+          <div><label>Type</label>
+            <select name="type">
+              <option>certification</option><option>online course</option><option>degree</option>
+              <option>bootcamp + internship</option><option>award</option><option>other</option>
+            </select></div>
+          <div><label>Date (e.g. Dec 2026)</label><input name="date" required maxlength="40"></div>
+        </div>
+        <label>Title</label><input name="title" required maxlength="120" placeholder="e.g. Docker Fundamentals">
+        <label>Organisation</label><input name="org" required maxlength="120" placeholder="e.g. Coursera">
+        <label>Verify link (optional)</label><input name="verify" type="url" maxlength="300" placeholder="https://...">
+        <label>Picture (JPG or PNG) <span class="keep hidden">· leave empty to keep the current one</span></label>
+        <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+        <img class="preview" alt="Preview">
+        <label class="check"><input name="visible" type="checkbox" checked> Show on portfolio</label>
+        <div class="buttons"><button class="btn btn-primary save" type="submit">Save</button><button class="btn cancel hidden" type="button">Cancel edit</button></div>
+        <p class="msg"></p>
+      </form>
+      <div class="box"><h3>Certificates added here</h3><p class="sub">The 4 certificates in data.js stay as they are.</p><div class="list"></div></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="tab-panel hidden" data-panel="projects">
+      <form class="box" data-type="projects">
+        <h3 class="form-title">Add a project</h3>
+        <label>Title</label><input name="title" required maxlength="80" placeholder="e.g. Invoice Tracker">
+        <div class="row">
+          <div><label>Category (filter tab)</label>
+            <select name="category">
+              <option value="fullstack">full-stack</option><option value="agents">ai-agents</option><option value="rag">rag-search</option>
+            </select></div>
+          <div><label>Tag line</label><input name="tag" maxlength="80" placeholder="e.g. Web · EdTech"></div>
+        </div>
+        <label>One-line description</label><input name="one" required maxlength="240">
+        <label>Key points (one per line, up to 5)</label><textarea name="points" rows="4"></textarea>
+        <label>Tech stack (comma separated)</label><input name="stack" maxlength="400" placeholder="Next.js, FastAPI, PostgreSQL">
+        <div class="row">
+          <div><label>Live link (required)</label><input name="live" type="url" required maxlength="300" placeholder="https://..."></div>
+          <div><label>Code link (optional)</label><input name="code" type="url" maxlength="300" placeholder="https://github.com/..."></div>
+        </div>
+        <label>Badge on the picture (optional)</label><input name="metric" maxlength="40" placeholder="e.g. 100-MCQ timed mock exams">
+        <label>Picture (JPG or PNG) <span class="keep hidden">· leave empty to keep the current one</span></label>
+        <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+        <img class="preview" alt="Preview">
+        <label class="check"><input name="visible" type="checkbox" checked> Show on portfolio</label>
+        <div class="buttons"><button class="btn btn-primary save" type="submit">Save</button><button class="btn cancel hidden" type="button">Cancel edit</button></div>
+        <p class="msg"></p>
+      </form>
+      <div class="box"><h3>Projects added here</h3><p class="sub">The projects in data.js stay as they are. New ones appear first in the stack.</p><div class="list"></div></div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="tab-panel hidden" data-panel="skills">
+      <form class="box" data-type="skills">
+        <h3 class="form-title">Add a skill</h3>
+        <div class="row">
+          <div><label>Group (pick one or type a new one)</label><input name="group" list="groups" required maxlength="40" placeholder="e.g. Backend"></div>
+          <div><label>Skill</label><input name="name" required maxlength="40" placeholder="e.g. Redis"></div>
+        </div>
+        <datalist id="groups"></datalist>
+        <label class="check"><input name="visible" type="checkbox" checked> Show on portfolio</label>
+        <div class="buttons"><button class="btn btn-primary save" type="submit">Save</button><button class="btn cancel hidden" type="button">Cancel edit</button></div>
+        <p class="msg"></p>
+      </form>
+      <div class="box"><h3>Skills added here</h3><p class="sub">The skills in data.js stay as they are.</p><div class="list"></div></div>
+    </section>
   </div>
 </div>
 
+<script src="data.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ENDPOINT = { certs: "/api/certs", projects: "/api/projects", skills: "/api/skills" };
+const NAMES = { certs: "certificate", projects: "project", skills: "skill" };
+const state = { certs: [], projects: [], skills: [] };
 let password = sessionStorage.getItem("adminPw") || "";
 
-async function api(method, body) {
-  const r = await fetch("/api/certs", {
+async function api(type, method, body) {
+  const r = await fetch(ENDPOINT[type], {
     method,
     headers: { "Content-Type": "application/json", "x-admin-password": password },
     body: body ? JSON.stringify(body) : undefined,
@@ -107,53 +169,80 @@ async function api(method, body) {
   return data;
 }
 
+// how each item looks in its list
+const SHOW = {
+  certs: c => ({ img: c.img, title: c.title, sub: `${c.org} · ${c.date} · ${c.type}` }),
+  projects: p => ({ img: p.img, title: p.title, sub: `${p.cats[0]} · ${p.stack.join(", ")}` }),
+  skills: s => ({ img: null, title: s.name, sub: s.group }),
+};
+// how an item fills its form when you press Edit
+const TO_FORM = {
+  certs: c => ({ type: c.type, title: c.title, org: c.org, date: c.date, verify: c.verify || "" }),
+  projects: p => ({ title: p.title, tag: p.tag, category: p.cats[0], one: p.one, points: p.points.join("\n"),
+                    stack: p.stack.join(", "), live: p.live || "", code: p.code || "", metric: p.metric || "" }),
+  skills: s => ({ group: s.group, name: s.name }),
+};
+
+function render(type) {
+  const listEl = document.querySelector(`[data-panel="${type}"] .list`);
+  const items = state[type];
+  if (!items.length) { listEl.innerHTML = '<p class="sub">Nothing added yet.</p>'; return; }
+  listEl.innerHTML = items.map(item => {
+    const v = SHOW[type](item);
+    return `
+    <div class="item">
+      ${v.img ? `<img class="thumb" src="${esc(v.img)}" alt="">` : `<div class="thumb">${type === "skills" ? "skill" : "no picture"}</div>`}
+      <div>
+        <h3>${esc(v.title)}</h3>
+        <p>${esc(v.sub)}</p>
+        <span class="pill ${item.visible ? "on" : "off"}">${item.visible ? "visible on portfolio" : "hidden"}</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-sm" type="button" data-act="edit" data-id="${item.id}">Edit</button>
+        <button class="btn btn-sm" type="button" data-act="toggle" data-id="${item.id}">${item.visible ? "Hide" : "Show"}</button>
+        <button class="btn btn-sm btn-danger" type="button" data-act="delete" data-id="${item.id}">Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function fillGroups() {
+  const groups = new Set([...(typeof DATA !== "undefined" ? DATA.skills.map(g => g.title) : []), ...state.skills.map(s => s.group)]);
+  $("#groups").innerHTML = [...groups].map(g => `<option value="${esc(g)}">`).join("");
+}
+
+async function load(type) {
+  state[type] = await api(type, "GET");
+  render(type);
+  if (type === "skills") fillGroups();
+}
+
 // ----- login -----
 async function unlock() {
   try {
-    const list = await api("GET");
-    sessionStorage.setItem("adminPw", password);
-    $("#login").classList.add("hidden");
-    $("#panel").classList.remove("hidden");
-    render(list);
+    state.certs = await api("certs", "GET");
   } catch (e) {
     sessionStorage.removeItem("adminPw");
     $("#login-msg").textContent = e.message;
+    return;
   }
+  sessionStorage.setItem("adminPw", password);
+  $("#login").classList.add("hidden");
+  $("#panel").classList.remove("hidden");
+  render("certs");
+  Promise.all([load("projects"), load("skills")]).catch(e => alert(e.message));
 }
 $("#login-form").addEventListener("submit", e => { e.preventDefault(); password = $("#pw").value; unlock(); });
 $("#logout").addEventListener("click", () => { sessionStorage.removeItem("adminPw"); location.reload(); });
 if (password) unlock();
 
-// ----- list -----
-function render(list) {
-  if (!list.length) { $("#list").innerHTML = '<p class="sub">No certificates yet.</p>'; return; }
-  $("#list").innerHTML = list.map(c => `
-    <div class="item">
-      ${c.img ? `<img class="thumb" src="${esc(c.img)}" alt="">` : `<div class="thumb">no picture</div>`}
-      <div>
-        <h3>${esc(c.title)}</h3>
-        <p>${esc(c.org)} · ${esc(c.date)} · ${esc(c.type)}</p>
-        <span class="pill ${c.visible ? "on" : "off"}">${c.visible ? "visible on portfolio" : "hidden"}</span>
-      </div>
-      <div class="actions">
-        <button class="btn btn-sm" data-act="toggle" data-id="${c.id}">${c.visible ? "Hide" : "Show"}</button>
-        <button class="btn btn-sm btn-danger" data-act="delete" data-id="${c.id}">Delete</button>
-      </div>
-    </div>`).join("");
-}
-async function reload() { render(await api("GET")); }
+// ----- tabs -----
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tab-btn").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== b.dataset.tab));
+}));
 
-$("#list").addEventListener("click", async e => {
-  const b = e.target.closest("button[data-act]");
-  if (!b) return;
-  if (b.dataset.act === "delete" && !confirm("Delete this certificate for good?")) return;
-  b.disabled = true;
-  try { await api("POST", { action: b.dataset.act, id: b.dataset.id }); await reload(); }
-  catch (err) { alert(err.message); b.disabled = false; }
-});
-
-// ----- add -----
-// shrink big phone photos before upload (max 1600 px, JPEG)
+// ----- shrink big phone photos before upload (max 1600 px, JPEG) -----
 function compress(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -173,34 +262,84 @@ function compress(file) {
     img.src = URL.createObjectURL(file);
   });
 }
-$("#file").addEventListener("change", () => {
-  const f = $("#file").files[0];
-  const p = $("#preview");
-  if (f) { p.src = URL.createObjectURL(f); p.style.display = "block"; } else { p.style.display = "none"; }
+
+// ----- forms: add or update -----
+function resetForm(form) {
+  form.reset();
+  delete form.dataset.editId;
+  form.querySelector(".form-title").textContent = `Add a ${NAMES[form.dataset.type]}`;
+  form.querySelector(".save").textContent = "Save";
+  form.querySelector(".cancel").classList.add("hidden");
+  form.querySelectorAll(".keep").forEach(k => k.classList.add("hidden"));
+  const p = form.querySelector(".preview");
+  if (p) p.style.display = "none";
+}
+
+function startEdit(type, id) {
+  const item = state[type].find(x => String(x.id) === String(id));
+  if (!item) return;
+  const form = document.querySelector(`form[data-type="${type}"]`);
+  resetForm(form);
+  Object.entries(TO_FORM[type](item)).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v; });
+  form.elements.visible.checked = item.visible;
+  form.dataset.editId = item.id;
+  form.querySelector(".form-title").textContent = `Edit ${NAMES[type]}: ${item.title || item.name}`;
+  form.querySelector(".save").textContent = "Update";
+  form.querySelector(".cancel").classList.remove("hidden");
+  form.querySelectorAll(".keep").forEach(k => k.classList.remove("hidden"));
+  const p = form.querySelector(".preview");
+  if (p && item.img) { p.src = item.img; p.style.display = "block"; }
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.querySelectorAll("form[data-type]").forEach(form => {
+  const type = form.dataset.type;
+  const fileInput = form.elements.image;
+  const preview = form.querySelector(".preview");
+  if (fileInput) fileInput.addEventListener("change", () => {
+    const f = fileInput.files[0];
+    if (f) { preview.src = URL.createObjectURL(f); preview.style.display = "block"; }
+    else preview.style.display = "none";
+  });
+  form.querySelector(".cancel").addEventListener("click", () => resetForm(form));
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = form.querySelector(".msg"), save = form.querySelector(".save");
+    msg.className = "msg"; msg.textContent = "Saving…"; save.disabled = true;
+    try {
+      const body = {};
+      for (const el of form.elements) {
+        if (!el.name || el.type === "file" || el.type === "checkbox") continue;
+        body[el.name] = el.value;
+      }
+      body.visible = form.elements.visible.checked;
+      body.image = fileInput && fileInput.files[0] ? await compress(fileInput.files[0]) : null;
+      if (form.dataset.editId) { body.action = "update"; body.id = form.dataset.editId; }
+      else body.action = "add";
+      await api(type, "POST", body);
+      resetForm(form);
+      msg.className = "msg ok"; msg.textContent = "Saved.";
+      await load(type);
+    } catch (err) {
+      msg.className = "msg err"; msg.textContent = err.message;
+    } finally {
+      save.disabled = false;
+    }
+  });
 });
 
-$("#add-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const msg = $("#add-msg"), save = $("#save");
-  msg.className = "msg"; msg.textContent = "Saving…"; save.disabled = true;
-  try {
-    const f = $("#file").files[0];
-    await api("POST", {
-      action: "add",
-      type: $("#type").value, title: $("#title").value, org: $("#org").value,
-      date: $("#date").value, verify: $("#verify").value,
-      visible: $("#visible").checked,
-      image: f ? await compress(f) : null,
-    });
-    msg.className = "msg ok"; msg.textContent = "Saved.";
-    $("#add-form").reset(); $("#preview").style.display = "none";
-    await reload();
-  } catch (err) {
-    msg.className = "msg err"; msg.textContent = err.message;
-  } finally {
-    save.disabled = false;
-  }
-});
+// ----- list buttons: edit, hide/show, delete -----
+document.querySelectorAll(".tab-panel").forEach(panel => panel.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const type = panel.dataset.panel, id = b.dataset.id;
+  if (b.dataset.act === "edit") { startEdit(type, id); return; }
+  if (b.dataset.act === "delete" && !confirm(`Delete this ${NAMES[type]} for good?`)) return;
+  b.disabled = true;
+  try { await api(type, "POST", { action: b.dataset.act, id }); await load(type); }
+  catch (err) { alert(err.message); b.disabled = false; }
+}));
 </script>
 </body>
 </html>
