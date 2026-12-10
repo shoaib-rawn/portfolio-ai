@@ -25,25 +25,24 @@ const DATA = {
 
   roles: ["Full-Stack Developer", "Applied AI Engineer", "AI Agent Builder", "Backend Developer"],
 
-   terminal: [
+     terminal: [
     '<span class="c-dim"># NFOS Smart Shop Assistant · CrewAI</span>',
     '<span class="c-cmd">$</span> ask "I want 2 litre coconut oil, receipt please"',
     '',
     '<span class="c-key">→ tool</span> Save Receipt',
     '<span class="c-dim">  no 2 L bottle → cheapest mix is 2 × 1 L</span>',
-    '',
-    `<span class="c-dim">${RTOP}</span>`,
-    rrow("Customer   Ch Sahib"),
-    rrow("Receipt    #NF-1042", TODAY),
-    `<span class="c-dim">${RSEP}</span>`,
-    rrow("Coconut Oil 1 L  x2  3,200", "6,400"),
-    `<span class="c-dim">${RSEP}</span>`,
-    `<span class="c-ok">${rrow("TOTAL (Rs)", "6,400")}</span>`,
-    `<span class="c-dim">${rrow("Thank you for shopping at NFOS!")}</span>`,
-    `<span class="c-dim">${RBOT}</span>`,
+    `<div class="rcpt">
+      <div class="rc-head"><b>NFOS · Nature's Fresh</b><span>Receipt #NF-1042 · demo</span></div>
+      <div class="rc-row"><span>Customer</span><span>Ch Sahib</span></div>
+      <div class="rc-row"><span>Date</span><span>${TODAY}</span></div>
+      <div class="rc-sep"></div>
+      <div class="rc-row"><span>Coconut Oil 1 L · 2 × 3,200</span><span>6,400</span></div>
+      <div class="rc-sep"></div>
+      <div class="rc-row rc-total"><span>TOTAL (Rs)</span><span>6,400</span></div>
+      <div class="rc-foot">Thank you for shopping at NFOS!</div>
+    </div>`,
     '<span class="c-ok">✓ guardrail</span> every rupee came from a tool',
   ],
-
   journey: [
     { year: "2024", role: "MERN Stack Intern", org: "Autonomy Solutions" },
     { year: "2025", role: "PSEB Bootcamp + Node.js Intern", org: "hosted by Ahamson" },
