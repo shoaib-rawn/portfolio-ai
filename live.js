@@ -92,3 +92,13 @@
     }));
   }
 })();
+
+// ----- CV: point every "Resume" / "Download CV" link to the newest uploaded CV -----
+(async () => {
+  try {
+    const r = await fetch("/api/cv?info=1");
+    if (!r.ok) return;
+    const cv = await r.json();
+    if (cv && cv.url) document.querySelectorAll('a[href$="Shoaib_Hassan_CV.pdf"]').forEach(a => { a.href = cv.url; });
+  } catch {}
+})();
