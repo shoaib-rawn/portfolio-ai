@@ -151,13 +151,13 @@ const DATA = {
       img: "images/certs/udemy-mern.jpg", mark: "~/udemy" },
   ],
 
-  skills: [
-    { title: "Frontend", items: ["React", "Next.js", "JavaScript", "TypeScript", "HTML5", "CSS", "Tailwind CSS", "Responsive UI", "Charts"] },
-    { title: "Backend", items: ["Python", "FastAPI", "Node.js", "Express", "REST APIs", "JWT"] },
-    { title: "Data & ML", items: ["PostgreSQL", "SQL", "SQLAlchemy", "Knex.js", "MongoDB", "pandas", "scikit-learn"] },
-    { title: "Applied AI", items: ["Gemini", "Groq", "RAG", "Embeddings", "pgvector", "ChromaDB", "CrewAI", "LangGraph", "Guardrails"] },
-    { title: "DevOps & Security", items: ["Git", "GitHub Actions", "Docker", "Vercel", "Streamlit Cloud", "RBAC"] },
-    { title: "Reporting", items: ["KPI design", "Dashboards", "Drill-downs", "PDF reports", "Data validation"] },
+   skills: [
+    { title: "Frontend", items: ["React", "Next.js", "JavaScript", "TypeScript", "HTML5", "CSS", "Tailwind CSS", "Responsive UI", "Chart.js"] },
+    { title: "Backend", items: ["Node.js", "Express", "Python", "FastAPI", "REST APIs", "Serverless APIs", "JWT"] },
+    { title: "Data & reporting", items: ["PostgreSQL", "SQL", "Neon", "SQLAlchemy", "Knex.js", "MongoDB", "KPI dashboards", "PDF reports", "Data validation"] },
+    { title: "Applied AI (LLMs)", items: ["RAG", "Embeddings", "BM25 / hybrid search", "pgvector", "ChromaDB", "LangChain", "LangGraph", "CrewAI", "Tool calling", "Guardrails", "Gemini", "Groq"] },
+    { title: "Machine learning", items: ["pandas", "NumPy", "scikit-learn", "Regression", "Classification", "Model evaluation", "matplotlib", "Streamlit"] },
+    { title: "DevOps & Security", items: ["Git", "GitHub Actions", "Docker", "Vercel", "Vercel Blob", "Streamlit Cloud", "RBAC"] },
   ],
 };
 
