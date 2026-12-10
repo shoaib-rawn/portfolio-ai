@@ -102,3 +102,16 @@
     if (cv && cv.url) document.querySelectorAll('a[href$="Shoaib_Hassan_CV.pdf"]').forEach(a => { a.href = cv.url; });
   } catch {}
 })();
+
+// ----- small screens: tuck the robot to the side while scrolling -----
+(() => {
+  const fab = document.getElementById("chat-fab");
+  if (!fab) return;
+  let timer;
+  addEventListener("scroll", () => {
+    if (innerWidth > 720 || fab.getAttribute("aria-expanded") === "true") return;
+    fab.classList.add("tuck");
+    clearTimeout(timer);
+    timer = setTimeout(() => fab.classList.remove("tuck"), 700);
+  }, { passive: true });
+})();
