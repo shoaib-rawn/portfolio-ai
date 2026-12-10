@@ -14,11 +14,10 @@ const RBOT = "└" + "─".repeat(RW) + "┘";
 const DATA = {
   profile: {
     name: "Shoaib Hassan",
-    headline: "Full-Stack Developer and Applied AI Engineer",
+    headline: "Full-Stack AI Developer",
     location: "Islamabad, Pakistan",
     status: "Open to full-stack and applied AI roles",
-    summary: "Started as a full-stack developer building MERN and Next.js apps, then moved into backend work with Node.js, FastAPI and PostgreSQL. Now adds applied AI on top: KPI dashboards, RAG search and tool-using agents with code guardrails, so the numbers are always right.",
-    email: EMAIL,
+  summary: "Builds complete web apps with Next.js, Node.js, FastAPI and PostgreSQL, then adds AI that works on real data: RAG search, tool-using agents with guardrails, and scikit-learn models that predict repair cost and SLA risk. Started with MERN and Next.js in 2024, then backend work with Node.js and FastAPI.",  email: EMAIL,
     linkedin: "https://linkedin.com/in/shoaib-hassan-056357245",
     github: "https://github.com/shoaib-rawn",
   },
