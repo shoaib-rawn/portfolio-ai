@@ -392,6 +392,46 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-siz
   /* "What I build": 4 cards (1 row on desktop, 2 x 2 on tablets; phones keep the swipe row) */
 @media (min-width:961px){ .pillars{grid-template-columns:repeat(4,1fr)} .pillar{padding:24px} }
 @media (min-width:721px) and (max-width:960px){ .pillars{grid-template-columns:repeat(2,1fr)} }
+  /* ===== PHONE UI: bottom nav, Ask AI button, dots (desktop is not affected) ===== */
+.bnav,.dots,.m-cv{display:none}
+@media (max-width:720px){
+  /* top bar: name + CV button, no menu button */
+  .menu-btn{display:none!important}
+  .m-cv{display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;background:var(--blue);color:#fff;font-weight:600;font-size:13px}
+
+  /* bottom navigation */
+  .bnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:97;
+    display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:8px 4px;
+    border-radius:24px;background:rgba(10,37,82,.97);border:1px solid var(--line-2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .bnav a,.bnav .ai{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);background:none;border:0}
+  .bnav .ico{display:grid;place-items:center;width:40px;height:32px;border-radius:12px;transition:background .2s,color .2s}
+  .bnav svg{width:21px;height:21px}
+  .bnav a.on{color:#fff}
+  .bnav a.on .ico{background:var(--blue)}
+
+  /* the big "Ask AI" button in the middle, raised above the bar */
+  .bnav .ai{position:relative;margin-top:-30px;color:#fff}
+  .ai-face{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--blue);border:4px solid var(--bg);animation:ai-ring 2.4s ease-out infinite}
+  .ai-face svg{width:40px;height:40px}
+  .ai-face .eye{animation:bot-blink 4s infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes ai-ring{0%{box-shadow:0 0 0 0 rgba(59,130,246,.6)}100%{box-shadow:0 0 0 14px rgba(59,130,246,0)}}
+  .ai-tip{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:8px;white-space:nowrap;padding:6px 10px;border-radius:10px;
+    background:var(--panel);border:1px solid var(--line-2);font-size:12px;opacity:0;pointer-events:none;animation:ai-tip 6s 1.5s both}
+  @keyframes ai-tip{0%{opacity:0}10%,85%{opacity:1}100%{opacity:0}}
+
+  /* the floating robot moves into the bar; chat opens over the bar */
+  #chat-fab{display:none!important}
+  .chat{z-index:98}
+  #toast{bottom:110px}
+  footer{padding-bottom:110px}
+
+  /* swipe rows: stop with a little space at the edge, dots instead of "swipe →" */
+  .rail,.journey{scroll-padding-inline:4%}
+  .rail-hint{display:none!important}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+  .dots button{width:7px;height:7px;padding:0;border:0;border-radius:99px;background:var(--line-2);transition:width .25s,background .25s}
+  .dots button.on{width:22px;background:var(--blue)}
+}
 </style>
 </head>
 <body>
@@ -695,7 +735,9 @@ function layout(skip) {
     if (ci === skip) return;
     const d = Math.min(pos, 3);
     c.style.zIndex = String(100 - pos);
-    c.style.transform = `translateY(${d * 12}px) scale(${1 - d * 0.04})`;
+       c.style.transform = window.matchMedia("(max-width:720px)").matches
+      ? `translateY(${d * 10}px) rotate(${[0, -5, 4, -8][d]}deg) scale(${1 - d * 0.03})`   // phones: fanned like playing cards
+      : `translateY(${d * 12}px) scale(${1 - d * 0.04})`;
     c.style.opacity = pos > 3 ? "0" : String(1 - d * 0.18);
   });
   const top = order[0];
@@ -1093,5 +1135,6 @@ if (navEntry && navEntry.type === "reload") {
 }
 </script>
 <script src="live.js"></script>
+  <script src="mobile.js"></script>
 </body>
 </html>
