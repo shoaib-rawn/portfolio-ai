@@ -66,7 +66,12 @@
 
   // ---------- which clicks open the window ----------
   const initials = t => t.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
-  const canEmbed = url => !/github\.com|linkedin\.com/i.test(url);              // these sites refuse to open inside a page
+
+  // sites that refuse to open inside another page: they always open in a new tab
+  //   - GitHub and LinkedIn block it for everyone
+  //   - LedgerLite blocks it on purpose (clickjacking protection, and its login needs its own tab)
+  const NO_EMBED = /github\.com|linkedin\.com|ledgerlite-business-demo\.vercel\.app/i;
+  const canEmbed = url => !NO_EMBED.test(url);
 
   document.addEventListener("click", e => {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;   // ctrl-click = new tab as usual
@@ -75,7 +80,12 @@
     const card = e.target.closest(".pcard");
     if (card && (e.target.closest(".media") || e.target.closest("a.btn-primary"))) {
       const live = card.querySelector("a.btn-primary");
-      if (!live || !canEmbed(live.href)) return;
+      if (!live) return;
+      if (!canEmbed(live.href)) {
+        // the picture is not a link, so open the new tab for it; the "Live demo" link does that by itself
+        if (e.target.closest(".media")) { e.preventDefault(); window.open(live.href, "_blank", "noopener"); }
+        return;
+      }
       e.preventDefault();
       const title = card.querySelector("h3")?.textContent || "Project";
       open({ url: live.href, title, sub: card.querySelector(".p-tag")?.textContent || "", abbr: initials(title) });
